@@ -193,6 +193,27 @@ fn editor_navigation_in_group_wraps_without_changing_groups(cx: &mut TestAppCont
 }
 
 #[gpui::test]
+fn open_editor_at_index_commands_select_the_numbered_tab(cx: &mut TestAppContext) {
+    let (_dir, workbench, cx) = workbench_with(
+        "open-editor-at-index",
+        &["1.txt", "2.txt", "3.txt", "4.txt", "5.txt", "6.txt", "7.txt", "8.txt", "9.txt"],
+        cx,
+    );
+    assert_eq!(active_editor_name(&workbench, cx), "9.txt");
+
+    for index in 1..=9 {
+        run(&workbench, &format!("workbench.action.openEditorAtIndex{index}"), cx);
+        assert_eq!(active_editor_name(&workbench, cx), format!("{index}.txt"));
+    }
+
+    workbench.update_in(cx, |workbench, window, cx| {
+        drop(workbench.execute_command("workbench.action.openEditorAtIndex", vec![json!(1.0)], window, cx));
+    });
+    cx.run_until_parked();
+    assert_eq!(active_editor_name(&workbench, cx), "2.txt");
+}
+
+#[gpui::test]
 fn reopen_closed_editor_brings_back_the_last_closed_file(cx: &mut TestAppContext) {
     let (_dir, workbench, cx) = workbench_with("reopen", &["a.txt", "b.txt"], cx);
     run(&workbench, "workbench.action.closeActiveEditor", cx);

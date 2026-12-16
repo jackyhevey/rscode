@@ -204,6 +204,21 @@ impl Workbench {
                 Outcome::done()
             });
         }
+        self.commands.register("workbench.action.openEditorAtIndex", |workbench, args, window, cx| {
+            let index = args.first().and_then(|value| value.as_f64()).filter(|index| index.is_finite() && *index >= 0.0 && index.fract() == 0.0).map(|index| index as usize);
+            if let Some(index) = index {
+                let group = workbench.editors.id;
+                workbench.focus_editor_at(group, index, window, cx);
+            }
+            Outcome::done()
+        });
+        for index in 0..9 {
+            self.commands.register(format!("workbench.action.openEditorAtIndex{}", index + 1), move |workbench, _, window, cx| {
+                let group = workbench.editors.id;
+                workbench.focus_editor_at(group, index, window, cx);
+                Outcome::done()
+            });
+        }
         self.commands.register("workbench.action.closeEditorsInOtherGroups", |workbench, _, window, cx| {
             workbench.leave_panel_group();
             let keep = workbench.editors.id;
